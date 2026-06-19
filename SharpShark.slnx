@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="src/SharpShark.Application/SharpShark.Application.csproj" />
+  <Project Path="src/SharpShark.Domain/SharpShark.Domain.csproj" />
+  <Project Path="src/SharpShark.Infra.Capture/SharpShark.Infra.Capture.csproj" />
+  <Project Path="src/SharpShark.Infra.Parsing/SharpShark.Infra.Parsing.csproj" />
+  <Project Path="src/SharpShark.UI/SharpShark.UI.csproj" />
+</Solution>
