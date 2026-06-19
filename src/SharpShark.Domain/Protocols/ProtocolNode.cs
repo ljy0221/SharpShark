@@ -9,4 +9,5 @@ public sealed class ProtocolNode
     public IReadOnlyList<ProtocolNode> Children { get; init; } = [];
     public bool IsMalformed { get; init; }
     public Range RawDataRange { get; init; }
+    public string? NextHint { get; init; }
 }

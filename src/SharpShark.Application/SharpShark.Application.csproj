@@ -6,4 +6,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\SharpShark.Domain\SharpShark.Domain.csproj" />
+    <ProjectReference Include="..\SharpShark.Infra.Parsing\SharpShark.Infra.Parsing.csproj" />
+  </ItemGroup>
+
 </Project>
