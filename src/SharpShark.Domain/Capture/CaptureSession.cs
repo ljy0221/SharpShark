@@ -1,8 +1,6 @@
 ﻿namespace SharpShark.Domain.Capture;
 
-/**
- * @brief 패킷 캡처 세션을 나타내는 클래스
- */
+/// <summary>한 번의 캡처 작업 전체를 표현하는 세션 객체</summary>
 public sealed class CaptureSession
 {
     public Guid Id { get; } = Guid.NewGuid();

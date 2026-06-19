@@ -1,8 +1,6 @@
 ﻿namespace SharpShark.Domain.Capture;
 
-/**
- * @brief 캡처된 패킷을 나타내는 레코드
- */
+/// <summary>캡처된 패킷 한 건을 표현하는 불변 객체</summary>
 public sealed record CapturedPacket
 {
     public int Number { get; init; }
