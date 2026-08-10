@@ -8,3 +8,4 @@ obj/
 
 # Claude Code
 .omc/
+.claude/settings.local.json
