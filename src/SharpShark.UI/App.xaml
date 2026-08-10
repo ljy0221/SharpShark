@@ -1,9 +1,8 @@
-﻿<Application x:Class="SharpShark.UI.App"
+<Application x:Class="SharpShark.UI.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:local="clr-namespace:SharpShark.UI"
-             StartupUri="MainWindow.xaml">
+             xmlns:conv="clr-namespace:SharpShark.UI.Common.Converters">
     <Application.Resources>
-         
+        <conv:InverseBooleanConverter x:Key="InverseBool" />
     </Application.Resources>
 </Application>

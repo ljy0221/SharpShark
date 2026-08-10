@@ -28,6 +28,7 @@
 | [02. 빌드·테스트 환경](guides/02-build-and-test.md) | 처음 실행하는 법, 테스트 3종 구성, Stub 디코더 패턴, CI, 관리자 권한 매니페스트 | 1.1.2 |
 | [03. 프로토콜 디코딩](guides/03-protocol-decoding.md) | hint 기반 디코더 체인, **새 프로토콜 추가 쿡북**, malformed 패킷 방어 | 1.1.4 |
 | [04. 캡처 파이프라인](guides/04-capture-pipeline.md) | 캡처 스레드 ↔ UI 스레드 경계, 배치 큐, 상태 머신, 백프레셔 | 1.1.3 |
+| [05. UI와 MVVM](guides/05-ui-and-mvvm.md) | DI 조립 지점, 패킷이 화면에 닿는 경로, 데이터 가상화, 뷰↔뷰모델 경계 | 1.1.5 |
 
 ## 설계 결정 (adr/)
 

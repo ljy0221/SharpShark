@@ -146,7 +146,7 @@ public class PacketBatchQueueTests
     }
 
     [Fact]
-    public void 생산과_소비가_겹쳐도_패킷을_잃거나_중복하지_않는다()
+    public async Task 생산과_소비가_겹쳐도_패킷을_잃거나_중복하지_않는다()
     {
         const int total = 5_000;
         using var queue = new PacketBatchQueue(capacity: total, flushInterval: TimeSpan.FromMinutes(10));
@@ -164,7 +164,7 @@ public class PacketBatchQueueTests
         while (!producer.IsCompleted)
             queue.FlushNow();
 
-        producer.Wait();
+        await producer;
         queue.FlushNow();
 
         Assert.Equal(total, drained.Count);
