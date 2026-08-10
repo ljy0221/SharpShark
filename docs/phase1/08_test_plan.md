@@ -63,7 +63,7 @@
   - 각 테스트는 독립적이고 순서에 무관
   - 테스트 메서드명: `대상_시나리오_기대결과` 패턴
     - 예: `CaptureSession_AppendBatch_WhenStopped_ThrowsInvalidOperationException`
-- **프로젝트:** `SharpShark.Domain.Tests`, `SharpShark.Application.Tests`, `SharpShark.Infra.Parsing.Tests`
+- **프로젝트:** `SharpShark.Domain.Tests`, `SharpShark.App.Tests`, `SharpShark.Infra.Parsing.Tests`
 
 #### 통합 테스트 (Integration Tests)
 
@@ -84,7 +84,7 @@
 | 모듈 | 목표 커버리지 | 비고 |
 |------|--------------|------|
 | `SharpShark.Domain` | 80% 이상 | 핵심 모델, 순수 로직 |
-| `SharpShark.Application` | 70% 이상 | 오케스트레이션 로직 |
+| `SharpShark.App` | 70% 이상 | 오케스트레이션 로직 |
 | `SharpShark.Infra.Parsing` | 75% 이상 | 디코더별 검증 |
 | `SharpShark.Infra.Capture` | 40% 이상 | Npcap 의존으로 Mock 한계 존재 |
 | `SharpShark.UI` | 제외 | WPF ViewModel 일부만 단위 테스트 |

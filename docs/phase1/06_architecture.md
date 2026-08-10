@@ -49,7 +49,7 @@
                             │ 의존
                             ▼
 ┌─────────────────────────────────────────────────────────┐
-│  Application Layer (SharpShark.Application)             │
+│  Application Layer (SharpShark.App)                     │
 │  - CaptureOrchestrator, BatchDispatcher                 │
 │  - 비즈니스 흐름 조율                                    │
 └───────────────────────────┬─────────────────────────────┘
@@ -144,7 +144,7 @@ SharpShark.sln
 │   │       ├── IProtocolDecoder.cs
 │   │       └── INetworkInterfaceProvider.cs
 │   │
-│   ├── SharpShark.Application/         (.NET 8 클래스 라이브러리)
+│   ├── SharpShark.App/                 (.NET 8 클래스 라이브러리)
 │   │   ├── Capture/
 │   │   │   ├── CaptureOrchestrator.cs
 │   │   │   └── PacketBatchQueue.cs
@@ -183,7 +183,7 @@ SharpShark.sln
 │
 ├── tests/
 │   ├── SharpShark.Domain.Tests/
-│   ├── SharpShark.Application.Tests/
+│   ├── SharpShark.App.Tests/
 │   └── SharpShark.Infra.Parsing.Tests/
 │
 ├── docs/                                (문서 산출물 보관)

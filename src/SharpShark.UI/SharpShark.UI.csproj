@@ -13,7 +13,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\SharpShark.Application\SharpShark.Application.csproj" />
+    <ProjectReference Include="..\SharpShark.App\SharpShark.App.csproj" />
     <ProjectReference Include="..\SharpShark.Infra.Capture\SharpShark.Infra.Capture.csproj" />
     <ProjectReference Include="..\SharpShark.Infra.Parsing\SharpShark.Infra.Parsing.csproj" />
   </ItemGroup>

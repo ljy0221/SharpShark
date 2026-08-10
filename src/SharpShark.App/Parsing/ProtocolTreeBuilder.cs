@@ -2,7 +2,7 @@
 using SharpShark.Domain.Protocols;
 using SharpShark.Domain.Abstractions;
 
-namespace SharpShark.Application.Parsing;
+namespace SharpShark.App.Parsing;
 
 ///<summary>
 /// CapturedPacket의 RawData를 받아 프로토콜 트리를 구성

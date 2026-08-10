@@ -390,7 +390,7 @@ public sealed class ProtocolContext
 
 ### 3.1 IF-09 — CaptureOrchestrator
 
-**파일:** `SharpShark.Application/Capture/CaptureOrchestrator.cs`
+**파일:** `SharpShark.App/Capture/CaptureOrchestrator.cs`
 
 ```csharp
 public sealed class CaptureOrchestrator : IDisposable
@@ -435,7 +435,7 @@ public sealed class CaptureOrchestrator : IDisposable
 
 ### 3.2 IF-10 — PacketBatchQueue
 
-**파일:** `SharpShark.Application/Capture/PacketBatchQueue.cs`
+**파일:** `SharpShark.App/Capture/PacketBatchQueue.cs`
 
 ```csharp
 public sealed class PacketBatchQueue : IDisposable
@@ -477,7 +477,7 @@ public sealed class PacketBatchQueue : IDisposable
 
 ### 3.3 IF-11 — ProtocolTreeBuilder
 
-**파일:** `SharpShark.Application/Parsing/ProtocolTreeBuilder.cs`
+**파일:** `SharpShark.App/Parsing/ProtocolTreeBuilder.cs`
 
 ```csharp
 public sealed class ProtocolTreeBuilder
@@ -505,7 +505,7 @@ public sealed class ProtocolTreeBuilder
 
 ### 3.4 IF-12 — DecoderRegistry
 
-**파일:** `SharpShark.Application/Parsing/DecoderRegistry.cs`
+**파일:** `SharpShark.App/Parsing/DecoderRegistry.cs`
 
 ```csharp
 public sealed class DecoderRegistry
