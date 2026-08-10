@@ -84,6 +84,9 @@ if (target is null)
     return ExitCodes.BadArguments;
 }
 
+if (options.InterfaceSelector is null)
+    Console.WriteLine($"인터페이스를 지정하지 않아 자동으로 골랐다. 다르면 -i 로 지정한다.\n");
+
 // --- 2. 캡처 ---
 var stats = new CaptureStats();
 
@@ -128,10 +131,28 @@ catch (Exception ex)
 try
 {
     var deadline = TimeSpan.FromSeconds(options.Seconds);
+    var lastReportedSecond = -1;
+
     while (stopwatch.Elapsed < deadline && !cancellation.IsCancellationRequested)
     {
         await Task.Delay(250, CancellationToken.None);
-        Console.Write($"\r  {stopwatch.Elapsed.TotalSeconds,5:F1}초 경과  수신 {stats.Total,7:N0}건");
+
+        var line = $"  {stopwatch.Elapsed.TotalSeconds,5:F1}초 경과  수신 {stats.Total,7:N0}건";
+
+        if (!Console.IsOutputRedirected)
+        {
+            // 터미널이면 같은 줄을 덮어쓴다
+            Console.Write($"\r{line}");
+            continue;
+        }
+
+        // 파일이나 파이프로 흘릴 때 \r 를 쓰면 전부 한 줄에 뭉개진다.
+        // 초당 한 줄만 남긴다.
+        var second = (int)stopwatch.Elapsed.TotalSeconds;
+        if (second == lastReportedSecond) continue;
+
+        lastReportedSecond = second;
+        Console.WriteLine(line);
     }
 }
 finally

@@ -22,17 +22,51 @@
 ## 쓰는 법
 
 ```bash
-# 인터페이스만 확인 (관리자 권한 불필요)
+# 인터페이스만 확인
 dotnet run --project tools/SharpShark.Smoke -- --list
 
-# 5초 캡처 (관리자 권한 필요)
+# 자동 선택된 인터페이스로 5초 캡처
 dotnet run --project tools/SharpShark.Smoke
 
-# Wi-Fi 인터페이스로 10초, 샘플 20건
-dotnet run --project tools/SharpShark.Smoke -- -i Wi-Fi -s 10 --samples 20
+# 인터페이스와 시간을 지정, 샘플 20건
+dotnet run --project tools/SharpShark.Smoke -- -i 3 -s 10 --samples 20
 ```
 
 출력은 프로토콜 분포, malformed 비율, 주소 미해석 건수, 샘플 패킷, 그리고 판정이다.
+
+관리자 권한은 Npcap 설치 옵션에 달렸다. "Restrict Npcap driver's access to Administrators only"를 켜고 설치했다면 캡처에 승격이 필요하다. 끄고 설치했다면 일반 권한으로도 잡힌다.
+
+### 트래픽이 없으면 아무것도 검증되지 않는다
+
+한적한 네트워크에서 그냥 돌리면 ARP 브로드캐스트만 몇 건 잡히고 끝난다. 그래서 트래픽 생성기를 같이 둔다.
+
+**`tools/generate-traffic.ps1`** — 디코더 6종을 모두 자극하는 트래픽을 만든다.
+
+| 만드는 것 | 방법 |
+|----------|------|
+| ICMP | `ping 8.8.8.8` |
+| UDP | `Resolve-DnsName` (매번 다른 이름을 물어 캐시를 피한다) |
+| TCP | `Invoke-WebRequest https://example.com` |
+| ARP | 게이트웨이 ping (관리자면 `arp -d *` 로 캐시를 먼저 비운다) |
+
+하네스는 캡처하는 동안 블로킹하므로 **트래픽은 그 사이에 흘러야 한다.** 한 창에서 끝내려면 백그라운드 잡으로 띄운다.
+
+```powershell
+$job = Start-Job -FilePath .\tools\generate-traffic.ps1 -ArgumentList 15
+Start-Sleep -Seconds 3        # 잡 프로세스가 뜰 시간을 준다
+dotnet run --project tools/SharpShark.Smoke -- -s 12 --samples 10
+Stop-Job $job; Remove-Job $job -Force
+```
+
+별도 창에서 돌려도 된다.
+
+```powershell
+.\tools\generate-traffic.ps1 -Seconds 20
+```
+
+생성기가 끝나며 찍는 라운드 수와 하네스의 프로토콜 분포를 대조하면 "내가 만든 트래픽이 실제로 잡혔는지"를 확인할 수 있다.
+
+**부하 확인(NFR-001)에는 이 생성기로 부족하다.** 초당 수십 건 수준이다. 1,000 pps를 보려면 대용량 다운로드(`curl -o NUL <큰 파일 URL>`)나 LAN의 다른 머신과 `iperf3` 를 쓴다. 그때 `폐기` 가 0에서 벗어나는 지점이 실제 처리 한계다.
 
 ## 무엇을 보는가
 
@@ -77,19 +111,71 @@ dotnet run --project tools/SharpShark.Smoke -- -i Wi-Fi -s 10 --samples 20
 
 **집계는 Timer 스레드에서 들어온다.** `CaptureStats`의 모든 갱신이 락 안에 있는 이유다. `BatchReady`는 UI 스레드가 아니다.
 
-## 검증된 것 / 안 된 것
+**`.ps1` 은 BOM 없이 저장하면 Windows PowerShell 5.1에서 깨진다.** `generate-traffic.ps1` 을 처음 만들었을 때 이 함정을 밟았다.
 
-이 문서를 쓴 시점에 확인한 것은 **드라이버 없음 경로**뿐이다.
+```
+Start-Job : Missing closing ')' in expression.
++ ... TCP $($counts.TCP)  ARP $($counts.ARP) ?쇱슫??
+```
+
+PowerShell 5.1은 BOM 없는 `.ps1` 을 **UTF-8이 아니라 시스템 ANSI 코드페이지로 읽는다.** 한글 주석과 문자열이 깨지면서 괄호 균형이 무너져 파싱 자체가 실패한다. 파일에는 반드시 UTF-8 BOM을 붙여둔다.
+
+```powershell
+# BOM 확인 — 239,187,191 이어야 한다
+[System.IO.File]::ReadAllBytes('tools\generate-traffic.ps1')[0..2]
+
+# 편집기가 BOM을 떼어냈다면 다시 붙인다
+$p = (Resolve-Path .\tools\generate-traffic.ps1).Path
+$t = [System.IO.File]::ReadAllText($p, [System.Text.UTF8Encoding]::new($false))
+[System.IO.File]::WriteAllText($p, $t, [System.Text.UTF8Encoding]::new($true))
+```
+
+더 나쁜 점은 **이 실패가 조용하다는 것**이다. 잡이 파싱 오류로 죽어도 하네스는 주변 트래픽을 잡아 "정상" 판정을 낸다. 생성기 출력을 반드시 같이 확인해야 하는 이유다.
+
+**`\r` 진행 표시는 리다이렉트되면 뭉개진다.** 하네스와 생성기 모두 `Console.IsOutputRedirected` / `[Console]::IsOutputRedirected` 를 보고, 터미널이면 같은 줄을 덮어쓰고 파이프면 줄 단위로 남긴다.
+
+**인터페이스 자동 선택은 임시방편이다.** `--list` 의 `[0]` 은 보통 `WAN Miniport` 같은 의사 어댑터라 아무것도 잡히지 않는다. 그래서 `-i` 를 생략하면 이름에 `WAN Miniport`/`loopback` 이 없는 첫 항목을 고른다. 문자열 매칭이라 취약하다 — `INetworkInterfaceProvider` 가 설계(IF-07)대로 `NetworkInterfaceInfo(IsUp/IsLoopback)` 를 주면 그걸로 판단해야 한다.
+
+## 실측 결과 (2026-08-10)
+
+Npcap 설치 후 트래픽 생성기와 함께 돌린 결과다. **마일스톤 M3(캡처 모듈 동작)과 M4(파싱 모듈 동작)의 근거**가 된다.
+
+```
+수신        555건  (68 pps)
+폐기        0건
+
+프로토콜 분포
+  TCP            208  (37.5%)
+  ARP            118  (21.3%)
+  UDP            111  (20.0%)
+  ICMP           110  (19.8%)
+  Ethernet         6  (1.1%)
+  IPv4             2  (0.4%)
+
+malformed   0건  (0.0%)
+주소 미해석  0건  (0.0%)
+
+판정: 정상 — 캡처와 디코딩이 동작한다.
+```
+
+**디코더 6종이 모두 실트래픽에서 동작한다.** 손으로 만든 테스트 패킷이 아니라 실제 NIC를 지나간 바이트다.
+
+읽는 법:
+
+- **`Ethernet` 1.1%** — 체인이 Ethernet에서 끊긴 프레임. EtherType이 IPv6(0x86DD)이거나 STP/LLDP 같이 디코더가 없는 것들이다. 정상이다.
+- **`IPv4` 0.4%** — IPv4까지는 갔는데 Protocol이 TCP/UDP/ICMP가 아닌 것 (IGMP 등).
+- **`주소 미해석 0건`** — 요약 추출이 모든 패킷에서 주소를 뽑아냈다. Ethernet만 있는 프레임도 MAC으로 채워진다.
+
+드라이버 없음 경로도 Npcap 설치 전에 확인했다.
 
 ```
 $ dotnet run --project tools/SharpShark.Smoke -- --list
 인터페이스 목록을 읽을 수 없다.
 원인: DllNotFoundException: Unable to load DLL 'wpcap' ...
-$ echo $?
-2
+$ echo $?   → 2
 ```
 
-개발 환경에 Npcap이 설치돼 있지 않아 **정상 캡처 경로는 아직 한 번도 돌려보지 못했다.** Npcap을 설치한 뒤 가장 먼저 할 일이 이 하네스를 돌리는 것이다.
+**아직 검증되지 않은 것:** WPF UI. 이 하네스는 App 계층까지만 돌린다. 화면 바인딩·자동 스크롤·트리 표시는 사람이 창을 띄워 확인해야 한다 (WBS 1.1.5.13, M5).
 
 ## 아직 안 된 것
 

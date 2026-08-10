@@ -8,10 +8,12 @@ C#/WPF 기반 네트워크 패킷 분석기 (Wireshark 유사). **1인 학습 �
 dotnet build SharpShark.slnx     # 구형 .sln 아님 — .slnx다
 dotnet test  SharpShark.slnx
 
-# 실제 캡처·디코딩 확인 (Npcap 필요, 캡처는 관리자 권한)
+# 실제 캡처·디코딩 확인 (Npcap 필요)
 dotnet run --project tools/SharpShark.Smoke -- --list
 dotnet run --project tools/SharpShark.Smoke -- -s 5
 ```
+
+트래픽이 없으면 아무것도 검증되지 않는다. 캡처하는 동안 `tools/generate-traffic.ps1` 을 함께 돌린다 (디코더 6종을 모두 자극한다).
 
 단위 테스트는 드라이버를 건드리지 않는다. **"테스트 통과"는 "패킷을 잡을 수 있다"를 뜻하지 않는다** — 캡처·파싱을 실제로 바꿨다면 스모크 하네스까지 돌린다 (`docs/handbook/guides/06-smoke-harness.md`).
 

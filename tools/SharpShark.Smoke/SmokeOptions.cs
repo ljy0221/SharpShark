@@ -67,12 +67,29 @@ internal sealed record SmokeOptions(
     }
 
     /// <summary>
+    /// 실제 트래픽이 흐르지 않는 의사(pseudo) 어댑터. 자동 선택에서만 제외한다.
+    /// </summary>
+    /// <remarks>
+    /// 이름 문자열 매칭은 임시방편이다. INetworkInterfaceProvider가 설계(IF-07)대로
+    /// NetworkInterfaceInfo(IsUp/IsLoopback 포함)를 주면 그 값으로 판단해야 한다.
+    /// </remarks>
+    private static readonly string[] PseudoAdapterMarkers =
+    [
+        "WAN Miniport",
+        "loopback",
+    ];
+
+    /// <summary>
     /// 인터페이스를 고른다. 숫자면 인덱스, 문자열이면 부분 일치.
-    /// 지정하지 않으면 첫 번째를 쓴다.
+    /// 지정하지 않으면 의사 어댑터를 뺀 첫 번째를 쓴다.
     /// </summary>
     public string? ResolveInterface(IReadOnlyList<string> interfaces)
     {
-        if (InterfaceSelector is null) return interfaces[0];
+        if (InterfaceSelector is null)
+        {
+            // [0]을 그냥 쓰면 WAN Miniport가 잡혀 "패킷 0건"으로 끝나기 쉽다
+            return interfaces.FirstOrDefault(IsLikelyPhysical) ?? interfaces[0];
+        }
 
         if (int.TryParse(InterfaceSelector, out var index))
             return index >= 0 && index < interfaces.Count ? interfaces[index] : null;
@@ -80,6 +97,10 @@ internal sealed record SmokeOptions(
         return interfaces.FirstOrDefault(
             name => name.Contains(InterfaceSelector, StringComparison.OrdinalIgnoreCase));
     }
+
+    private static bool IsLikelyPhysical(string description)
+        => !PseudoAdapterMarkers.Any(
+            marker => description.Contains(marker, StringComparison.OrdinalIgnoreCase));
 
     public static void PrintUsage() => Console.WriteLine("""
         SharpShark 스모크 하네스 — WPF 없이 캡처·디코딩 전 구간을 확인한다.
