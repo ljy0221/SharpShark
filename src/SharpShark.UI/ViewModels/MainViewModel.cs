@@ -184,9 +184,10 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
             return;
         }
 
+        // 목록의 첫 항목은 보통 WAN Miniport 같은 의사 어댑터라 아무것도 잡히지 않는다
         SelectedInterface = previous is not null && Interfaces.Contains(previous)
             ? previous
-            : Interfaces[0];
+            : InterfaceSelector.PickDefault(Interfaces);
 
         StatusMessage = $"인터페이스 {Interfaces.Count}개를 찾았다";
     }

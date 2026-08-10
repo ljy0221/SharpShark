@@ -134,7 +134,11 @@ $t = [System.IO.File]::ReadAllText($p, [System.Text.UTF8Encoding]::new($false))
 
 **`\r` 진행 표시는 리다이렉트되면 뭉개진다.** 하네스와 생성기 모두 `Console.IsOutputRedirected` / `[Console]::IsOutputRedirected` 를 보고, 터미널이면 같은 줄을 덮어쓰고 파이프면 줄 단위로 남긴다.
 
-**인터페이스 자동 선택은 임시방편이다.** `--list` 의 `[0]` 은 보통 `WAN Miniport` 같은 의사 어댑터라 아무것도 잡히지 않는다. 그래서 `-i` 를 생략하면 이름에 `WAN Miniport`/`loopback` 이 없는 첫 항목을 고른다. 문자열 매칭이라 취약하다 — `INetworkInterfaceProvider` 가 설계(IF-07)대로 `NetworkInterfaceInfo(IsUp/IsLoopback)` 를 주면 그걸로 판단해야 한다.
+**인터페이스 자동 선택은 임시방편이다.** `--list` 의 `[0]` 은 보통 `WAN Miniport` 같은 의사 어댑터라 아무것도 잡히지 않는다. 그래서 `-i` 를 생략하면 이름에 `WAN Miniport`/`loopback` 이 없는 첫 항목을 고른다.
+
+이 규칙은 `SharpShark.App/Capture/InterfaceSelector.cs` 에 있고 **UI와 하네스가 같은 것을 쓴다.** 처음에는 하네스에만 넣었다가, UI 검증 중 앱도 똑같이 `WAN Miniport` 를 기본 선택한다는 것을 발견해 App 계층으로 옮겼다.
+
+문자열 매칭이라 취약하다 — `INetworkInterfaceProvider` 가 설계(IF-07)대로 `NetworkInterfaceInfo(IsUp/IsLoopback)` 를 주면 그걸로 판단해야 한다.
 
 ## 실측 결과 (2026-08-10)
 
