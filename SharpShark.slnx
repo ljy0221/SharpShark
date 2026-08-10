@@ -1,4 +1,9 @@
 <Solution>
+  <Folder Name="/tests/">
+    <Project Path="tests/SharpShark.App.Tests/SharpShark.App.Tests.csproj" />
+    <Project Path="tests/SharpShark.Domain.Tests/SharpShark.Domain.Tests.csproj" />
+    <Project Path="tests/SharpShark.Infra.Parsing.Tests/SharpShark.Infra.Parsing.Tests.csproj" />
+  </Folder>
   <Project Path="src/SharpShark.App/SharpShark.App.csproj" />
   <Project Path="src/SharpShark.Domain/SharpShark.Domain.csproj" />
   <Project Path="src/SharpShark.Infra.Capture/SharpShark.Infra.Capture.csproj" />

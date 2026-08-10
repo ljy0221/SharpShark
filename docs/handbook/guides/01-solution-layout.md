@@ -66,7 +66,8 @@ dotnet build SharpShark.slnx
 
 ## 아직 안 된 것
 
-- **테스트 프로젝트가 없다.** `docs/phase1/08_test_plan.md`는 `tests/` 아래 3개 프로젝트를 계획했지만 아직 하나도 없다 (WBS 1.1.2.5).
-- **`app.manifest`가 없다.** Npcap은 관리자 권한을 요구한다 (WBS 1.1.2.4, CR-001/002).
 - **로깅 계층(`SharpShark.Infra.Logging`)이 없다.** 설계에는 있으나 미구현 (WBS 1.1.6.2).
-- **`.editorconfig`, CI 워크플로가 없다** (WBS 1.1.2.6/1.1.2.7).
+- **UI가 빈 창이다.** MVVM 인프라·뷰·뷰모델 전부 미구현 (WBS 1.1.5).
+- **DI 조립 코드가 없다.** 패키지만 참조돼 있고 `App.xaml.cs`에는 컨테이너 구성이 없다 (WBS 1.1.6.1).
+
+빌드·테스트 환경은 [02. 빌드·테스트 환경](02-build-and-test.md)에서 다룬다.
