@@ -1,4 +1,4 @@
-﻿using PacketDotNet;
+using PacketDotNet;
 using SharpShark.Domain.Abstractions;
 using SharpShark.Domain.Protocols;
 
@@ -7,20 +7,15 @@ namespace SharpShark.Infra.Parsing.Decoders;
 /// <summary>IPv4 헤더를 파싱하는 디코더</summary>
 public sealed class IPv4Decoder : IProtocolDecoder
 {
+    private const int MinimumFrameLength = PacketParser.EthernetHeader + PacketParser.IPv4MinHeader;
+
     public string ProtocolName => "IPv4";
 
     public bool CanDecode(byte[] data, int offset, string? hint)
         => hint == "IPv4";
 
     public ProtocolNode Decode(byte[] data, int offset, string? hint)
-    {
-        var packet = Packet.ParsePacket(LinkLayers.Ethernet, data);
-        var ip = packet.Extract<IPv4Packet>();
-
-        if (ip is null)
-            return new ProtocolNode { Name = ProtocolName, IsMalformed = true };
-
-        return new ProtocolNode
+        => PacketParser.Decode<IPv4Packet>(data, ProtocolName, MinimumFrameLength, ip => new ProtocolNode
         {
             Name = "Internet Protocol v4",
             Summary = $"Src: {ip.SourceAddress}, Dst: {ip.DestinationAddress}",
@@ -39,6 +34,5 @@ public sealed class IPv4Decoder : IProtocolDecoder
                 ProtocolType.Icmp => "ICMP",
                 _ => null
             }
-        };
-    }
+        });
 }
