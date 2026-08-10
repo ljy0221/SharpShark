@@ -76,7 +76,7 @@ ADR은 **불변 기록**이다. 결정이 바뀌면 기존 문서를 고치지 �
 |------|------|--------|
 | 규칙 | `CLAUDE.md` | AI 에이전트 세션에 항상 로드되는 문서 규칙 |
 | 작성 절차 | `.claude/skills/handbook/SKILL.md` | `/handbook`으로 호출하는 작성 워크플로 |
-| 검사 | `.claude/hooks/check-handbook.sh` | `git commit` 직전 실행. `src/**`가 스테이징됐는데 `docs/handbook/**`이 없으면 경고 |
+| 검사 | `.claude/hooks/check-handbook.sh` | `git commit` 직전 실행. `src/**`·`tools/**`가 스테이징됐는데 `docs/handbook/**`이 없으면 경고 |
 
 훅은 **경고만 하고 커밋을 막지 않는다**. 오타 수정처럼 문서가 필요 없는 변경까지 막으면 우회하는 습관이 생기고, 그러면 장치 자체가 무의미해지기 때문이다.
 등록 위치는 `.claude/settings.json`의 `hooks.PreToolUse`이며, `if: "Bash(git commit*)"` 조건으로 커밋 명령에만 걸린다.
