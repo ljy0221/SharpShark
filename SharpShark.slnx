@@ -1,8 +1,12 @@
 <Solution>
+  <Folder Name="/src/" />
   <Folder Name="/tests/">
     <Project Path="tests/SharpShark.App.Tests/SharpShark.App.Tests.csproj" />
     <Project Path="tests/SharpShark.Domain.Tests/SharpShark.Domain.Tests.csproj" />
     <Project Path="tests/SharpShark.Infra.Parsing.Tests/SharpShark.Infra.Parsing.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/SharpShark.Smoke/SharpShark.Smoke.csproj" />
   </Folder>
   <Project Path="src/SharpShark.App/SharpShark.App.csproj" />
   <Project Path="src/SharpShark.Domain/SharpShark.Domain.csproj" />
